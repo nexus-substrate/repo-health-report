@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npx pagefind --site dist",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -14,17 +14,20 @@
   "license": "ISC",
   "dependencies": {
     "@astrojs/sitemap": "^3.7.2",
-    "@astrojs/svelte": "^9.0.1",
+    "@astrojs/svelte": "^9.1.6",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.2",
-    "astro": "^7.3.2",
+    "astro": "^7.4.14",
     "echarts": "^6.1.0",
     "svelte": "^5.55.1",
-    "svelte-echarts": "^1.0.0",
     "tailwindcss": "^4.2.2"
   },
   "overrides": {
     "esbuild": ">=0.28.1",
-    "vite": ">=7.3.5"
+    "vite": "^8.4.1",
+    "postcss-selector-parser": "^6.1.5"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
   }
 }

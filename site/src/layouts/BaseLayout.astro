@@ -245,6 +245,7 @@ function isActive(href: string): boolean {
       })();
     </script>
 
+    <script is:inline src={`${base}/pagefind/pagefind-ui.js`} defer></script>
     <script is:inline>
       // Pagefind search — separate script to avoid theme toggle failures
       const searchTrigger = document.getElementById('search-trigger');
@@ -252,30 +253,24 @@ function isActive(href: string): boolean {
       const searchContainer = document.getElementById('search-container');
       let searchLoaded = false;
 
-      async function openSearch() {
+      function openSearch() {
         if (!searchModal) return;
         searchModal.style.display = 'flex';
         if (!searchLoaded) {
           try {
-            // Construct URL dynamically so Vite/Rollup does not attempt to bundle
-            // the pagefind module (it is generated after build by pagefind CLI).
-            const pagefindUrl = '/repo-health-report/pagefind/pagefind.js';
-            // @ts-ignore — pagefind is generated at build time, not resolvable at compile time
-            const pagefind = await import(/* @vite-ignore */ pagefindUrl);
-            await pagefind.init();
-            // @ts-ignore
-            new pagefind.PagefindUI({ element: searchContainer, showSubResults: true });
+            if (typeof window.PagefindUI !== 'function') throw new Error('Search UI unavailable');
+            new window.PagefindUI({ element: '#search-container', showSubResults: true });
             searchLoaded = true;
           } catch (e) {
             if (searchContainer) {
-              searchContainer.innerHTML = '<p style="color: var(--color-text-muted); font-size: 13px; text-align: center; padding: 16px;">Search index not available. Run <code>pnpm build</code> first.</p>';
+              searchContainer.innerHTML = '<p style="color: var(--color-text-muted); font-size: 13px; text-align: center; padding: 16px;">Search index not available. Run <code>npm run build</code> first.</p>';
             }
           }
         }
         // Focus search input
         setTimeout(() => {
           const input = searchContainer?.querySelector('input');
-          if (input) (input as HTMLInputElement).focus();
+          input?.focus();
         }, 100);
       }
 
@@ -293,7 +288,9 @@ function isActive(href: string): boolean {
         if (e.key === 'Escape') {
           closeSearch();
         }
-        if (e.key === '/' && !(e.target as Element).matches('input,textarea,select,[contenteditable]')) {
+        const editing = e.target instanceof Element
+          && e.target.closest('input,textarea,select,[contenteditable]');
+        if (e.key === '/' && !editing) {
           e.preventDefault();
           openSearch();
         }
